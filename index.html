@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codificador Binário ASCII</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d1b4e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes rainbow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #00ffff;
+            font-weight: 500;
+        }
+
+        .number-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .number-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .number-input.error {
+            border-color: #ff4757;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 25px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #00ffff;
+        }
+
+        .speed-slider {
+            width: 150px;
+            height: 6px;
+            background: rgba(0, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .speed-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .output-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .current-animation {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .current-byte {
+            font-size: 3rem;
+            font-family: 'Courier New', monospace;
+            color: #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 10px 0;
+            letter-spacing: 8px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .current-byte.pulse {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+        }
+
+        .current-info {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .completed-bytes {
+            margin-top: 30px;
+        }
+
+        .completed-title {
+            font-size: 1.3rem;
+            color: #00ffff;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .byte-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .byte-chip {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .byte-chip:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .chip-binary {
+            color: #00ffff;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .chip-info {
+            color: #ffffff;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .final-result {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .final-sequence {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #00ffff;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        .error-message {
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            color: #ff4757;
+            text-align: center;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-idle { background: #666; }
+        .status-running { background: #00ff00; animation: blink 1s infinite; }
+        .status-paused { background: #ffff00; }
+        .status-completed { background: #00ffff; }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .input-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .current-byte {
+                font-size: 2rem;
+                letter-spacing: 4px;
+            }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .input-group.disabled {
+            opacity: 0.5;
+        }
+
+        .input-group.disabled .number-input {
+            background: rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #888;
+            pointer-events: none;
+        }
+
+        .field-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        .mini-toggle {
+            position: relative;
+            width: 30px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mini-toggle.active {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+        }
+
+        .mini-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .mini-toggle.active::before {
+            transform: translateX(14px);
+        }
+
+        .input-label-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Codificador Binário ASCII</h1>
+        </header>
+
+        <div class="input-section">
+            <div class="input-grid" id="inputGrid">
+                <!-- Inputs serão gerados dinamicamente -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="encodeBtn">
+                    <span class="status-indicator status-idle" id="statusIndicator"></span>
+                    <span id="encodeLabel">Codificar</span>
+                </button>
+                
+                <button class="btn btn-secondary" id="pauseBtn" disabled>Pausar</button>
+                
+                <button class="btn btn-secondary" id="randomizeBtn">Aleatorizar</button>
+                
+                
+                <div class="speed-control">
+                    <label for="speedSlider">Velocidade:</label>
+                    <input type="range" id="speedSlider" class="speed-slider" min="1" max="100" value="85">
+                    <span id="speedValue">Média</span>
+                </div>
+            </div>
+            
+            <div id="errorMessage"></div>
+        </div>
+
+        <div class="output-section">
+            <div class="current-animation">
+                <div class="current-byte" id="currentByte">00000000</div>
+                <div class="current-info" id="currentInfo">Aguardando entrada...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="completed-bytes">
+                <h3 class="completed-title">Bytes Processados</h3>
+                <div class="byte-chips" id="byteChips"></div>
+            </div>
+
+            <div class="final-result" id="finalResult" style="display: none;">
+                <h3>Sequência Final</h3>
+                <div class="final-sequence" id="finalSequence"></div>
+                <button class="btn" id="copyBtn">Copiar para Área de Transferência</button>
+            </div>
+        </div>
+        
+        <footer style="
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+        ">
+            Esse HTML foi criado para ser utilizado durante a femática de 2025, porém estará aberto para quem quiser acessar até 2026 e seu uso é livre para qualquer um.
+        </footer>
+    </div>
+
+    <script>
+        // Classe principal para gerenciar o codificador
+        class ASCIIBinaryEncoder {
+            constructor() {
+                this.inputs = [];
+                this.toggles = [];
+                this.currentIndex = 0;
+                this.currentValue = 0;
+                this.targetValue = 0;
+                this.isRunning = false;
+                this.isPaused = false;
+                this.completedBytes = [];
+                this.animationTimeout = null;
+                this.speed = 85; // Velocidade padrão (1-100)
+                this.fieldStates = [true, true, true, true, true, true, true]; // Estado de cada campo (1-4 sempre true, 5-7 opcionais)
+                
+                this.initializeInputs();
+                this.bindEvents();
+                this.updateSpeedDisplay();
+            }
+
+            // Inicializa os 7 campos de entrada com valores padrão e toggles individuais
+            initializeInputs() {
+                const inputGrid = document.getElementById('inputGrid');
+                const defaultValues = [65, 66, 67, 68, 69, 70, 71]; // A-G
+                
+                for (let i = 0; i < 7; i++) {
+                    const inputGroup = document.createElement('div');
+                    inputGroup.className = 'input-group';
+                    
+                    // Container para label e toggle
+                    const labelContainer = document.createElement('div');
+                    labelContainer.className = 'input-label-container';
+                    
+                    const label = document.createElement('label');
+                    label.className = 'input-label';
+                    label.textContent = `Valor ${i + 1}`;
+                    label.setAttribute('for', `input${i}`);
+                    
+                    labelContainer.appendChild(label);
+                    
+                    // Adiciona toggle apenas para campos 5, 6, 7 (indices 4, 5, 6)
+                    if (i >= 4) {
+                        const fieldToggle = document.createElement('div');
+                        fieldToggle.className = 'field-toggle';
+                        
+                        const miniToggle = document.createElement('div');
+                        miniToggle.className = 'mini-toggle active';
+                        miniToggle.id = `toggle${i}`;
+                        miniToggle.addEventListener('click', () => this.toggleField(i));
+                        
+                        fieldToggle.appendChild(miniToggle);
+                        labelContainer.appendChild(fieldToggle);
+                        
+                        this.toggles.push(miniToggle);
+                    } else {
+                        this.toggles.push(null); // Campos 1-4 não têm toggle
+                    }
+                    
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.id = `input${i}`;
+                    input.className = 'number-input';
+                    input.min = 1;
+                    input.max = 255;
+                    input.value = defaultValues[i];
+                    input.placeholder = 'ASCII';
+                    
+                    // Adiciona validação em tempo real
+                    input.addEventListener('input', () => this.validateInput(input));
+                    
+                    inputGroup.appendChild(labelContainer);
+                    inputGroup.appendChild(input);
+                    inputGrid.appendChild(inputGroup);
+                    
+                    this.inputs.push(input);
+                }
+                
+                // Aplica estado inicial dos campos
+                this.updateFieldVisibility();
+            }
+
+            // Vincula eventos aos elementos da interface
+            bindEvents() {
+                document.getElementById('encodeBtn').addEventListener('click', () => this.startEncoding());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.togglePause());
+                document.getElementById('randomizeBtn').addEventListener('click', () => this.randomizeValues());
+                document.getElementById('copyBtn').addEventListener('click', () => this.copyToClipboard());
+                document.getElementById('speedSlider').addEventListener('input', (e) => this.updateSpeed(e.target.value));
+            }
+
+            // Valida um campo de entrada
+            validateInput(input) {
+                const value = parseInt(input.value);
+                input.classList.remove('error');
+                
+                if (isNaN(value) || value < 1 || value > 255) {
+                    input.classList.add('error');
+                    return false;
+                }
+                return true;
+            }
+
+            // Valida todos os campos antes de iniciar a codificação
+            validateAllInputs() {
+                let isValid = true;
+                const errorMessage = document.getElementById('errorMessage');
+                const enabledInputs = this.getEnabledInputs();
+                
+                enabledInputs.forEach(input => {
+                    if (!this.validateInput(input)) {
+                        isValid = false;
+                    }
+                });
+                
+                if (!isValid) {
+                    this.showError('Por favor, insira valores válidos entre 1 e 255 em todos os campos ativos.');
+                    return false;
+                }
+                
+                errorMessage.innerHTML = '';
+                return true;
+            }
+
+            // Exibe mensagem de erro
+            showError(message) {
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.innerHTML = `<div class="error-message">${message}</div>`;
+            }
+
+            // Atualiza a velocidade da animação
+            updateSpeed(value) {
+                this.speed = parseInt(value);
+                this.updateSpeedDisplay();
+            }
+
+            // Atualiza o display da velocidade
+            updateSpeedDisplay() {
+                const speedValue = document.getElementById('speedValue');
+                if (this.speed <= 20) speedValue.textContent = 'Lenta';
+                else if (this.speed <= 40) speedValue.textContent = 'Baixa';
+                else if (this.speed <= 60) speedValue.textContent = 'Média';
+                else if (this.speed <= 80) speedValue.textContent = 'Alta';
+                else speedValue.textContent = 'Rápida';
+            }
+
+            // Calcula o delay baseado na velocidade
+            getAnimationDelay() {
+                // Mapeia velocidade de 1-100 para delay de 200ms-10ms
+                return Math.max(10, 210 - (this.speed * 2));
+            }
+
+            // Randomiza os valores dos campos
+            randomizeValues() {
+                if (this.isRunning) return;
+                
+                this.getEnabledInputs().forEach(input => {
+                    // Gera valores aleatórios entre 65-90 (A-Z)
+                    const randomValue = Math.floor(Math.random() * 26) + 65;
+                    input.value = randomValue;
+                    input.classList.remove('error');
+                });
+            }
+
+            // Alterna o estado de um campo específico com lógica de cascata
+            toggleField(fieldIndex) {
+                if (this.isRunning) return;
+                
+                // Alterna o estado do campo
+                this.fieldStates[fieldIndex] = !this.fieldStates[fieldIndex];
+                
+                // Implementa lógica de cascata
+                if (!this.fieldStates[fieldIndex]) {
+                    // Se desativou o campo, desativa todos os posteriores
+                    for (let i = fieldIndex + 1; i < 7; i++) {
+                        this.fieldStates[i] = false;
+                    }
+                } else {
+                    // Se ativou o campo, ativa todos os anteriores necessários
+                    for (let i = 4; i < fieldIndex; i++) {
+                        this.fieldStates[i] = true;
+                    }
+                }
+                
+                this.updateFieldVisibility();
+                this.resetAnimation();
+            }
+
+            // Atualiza a visibilidade dos campos baseado nos estados individuais
+            updateFieldVisibility() {
+                this.inputs.forEach((input, index) => {
+                    const inputGroup = input.parentElement;
+                    const toggle = this.toggles[index];
+                    
+                    if (!this.fieldStates[index]) {
+                        inputGroup.classList.add('disabled');
+                        input.disabled = true;
+                        if (toggle) {
+                            toggle.classList.remove('active');
+                        }
+                    } else {
+                        inputGroup.classList.remove('disabled');
+                        input.disabled = false;
+                        if (toggle) {
+                            toggle.classList.add('active');
+                        }
+                    }
+                });
+            }
+
+            // Retorna apenas os inputs habilitados
+            getEnabledInputs() {
+                return this.inputs.filter((input, index) => {
+                    return this.fieldStates[index];
+                });
+            }
+
+            // Retorna o número total de campos ativos
+            getActiveFieldCount() {
+                return this.fieldStates.filter(state => state).length;
+            }
+
+            // Inicia o processo de codificação
+            startEncoding() {
+                if (this.isRunning) {
+                    this.stopEncoding();
+                    return;
+                }
+
+                if (!this.validateAllInputs()) return;
+
+                // Performance check removed since inputs are capped at 255
+
+                this.resetAnimation();
+                this.isRunning = true;
+                this.isPaused = false;
+                this.currentIndex = 0;
+                
+                this.updateUI();
+                this.processNextNumber();
+            }
+
+            // Para a codificação
+            stopEncoding() {
+                this.isRunning = false;
+                this.isPaused = false;
+                
+                if (this.animationTimeout) {
+                    clearTimeout(this.animationTimeout);
+                    this.animationTimeout = null;
+                }
+                
+                this.updateUI();
+            }
+
+            // Alterna entre pausar e continuar
+            togglePause() {
+                if (!this.isRunning) return;
+                
+                this.isPaused = !this.isPaused;
+                
+                if (this.isPaused) {
+                    if (this.animationTimeout) {
+                        clearTimeout(this.animationTimeout);
+                        this.animationTimeout = null;
+                    }
+                } else {
+                    this.animateCurrentByte();
+                }
+                
+                this.updateUI();
+            }
+
+            // Reseta a animação
+            resetAnimation() {
+                this.completedBytes = [];
+                this.currentIndex = 0;
+                this.currentValue = 0;
+                this.targetValue = 0;
+                
+                document.getElementById('currentByte').textContent = '00000000';
+                document.getElementById('currentInfo').textContent = 'Iniciando...';
+                document.getElementById('byteChips').innerHTML = '';
+                document.getElementById('finalResult').style.display = 'none';
+                document.getElementById('progressFill').style.width = '0%';
+            }
+
+            // Processa o próximo número da sequência
+            processNextNumber() {
+                const enabledInputs = this.getEnabledInputs();
+                
+                if (this.currentIndex >= enabledInputs.length) {
+                    this.completeEncoding();
+                    return;
+                }
+
+                this.targetValue = parseInt(enabledInputs[this.currentIndex].value);
+                this.currentValue = 0;
+                
+                this.updateCurrentInfo();
+                this.animateCurrentByte();
+            }
+
+            // Anima o byte atual contando de 0 até o valor alvo
+            animateCurrentByte() {
+                if (!this.isRunning || this.isPaused) return;
+
+                const currentByte = document.getElementById('currentByte');
+                const binary = this.to8BitBinary(this.currentValue);
+                
+                currentByte.textContent = binary;
+                currentByte.classList.add('pulse');
+                
+                setTimeout(() => {
+                    currentByte.classList.remove('pulse');
+                }, 100);
+
+                if (this.currentValue < this.targetValue) {
+                    this.currentValue++;
+                    this.animationTimeout = setTimeout(() => {
+                        this.animateCurrentByte();
+                    }, this.getAnimationDelay());
+                } else {
+                    // Concluiu este byte, adiciona aos completados
+                    this.addCompletedByte(this.targetValue);
+                    this.currentIndex++;
+                    this.updateProgress();
+                    
+                    // Pequena pausa antes do próximo número
+                    this.animationTimeout = setTimeout(() => {
+                        this.processNextNumber();
+                    }, this.getAnimationDelay() * 2);
+                }
+            }
+
+            // Converte número para binário de 8 bits
+            to8BitBinary(num) {
+                return num.toString(2).padStart(8, '0');
+            }
+
+            // Obtém o caractere ASCII se for imprimível
+            getASCIIChar(num) {
+                if (num >= 32 && num <= 126) {
+                    return String.fromCharCode(num);
+                } else if (num >= 0 && num <= 31) {
+                    return '<controle>';
+                } else {
+                    return '<não-imprimível>';
+                }
+            }
+
+            // Adiciona um byte à lista de completados
+            addCompletedByte(value) {
+                this.completedBytes.push(value);
+                
+                const byteChips = document.getElementById('byteChips');
+                const chip = document.createElement('div');
+                chip.className = 'byte-chip tooltip';
+                
+                const binary = this.to8BitBinary(value);
+                const ascii = this.getASCIIChar(value);
+                
+                chip.innerHTML = `
+                    <div class="chip-binary">${binary}</div>
+                    <div class="chip-info">${value} → '${ascii}'</div>
+                    <span class="tooltiptext">Decimal: ${value}<br>Binário: ${binary}<br>ASCII: ${ascii}</span>
+                `;
+                
+                byteChips.appendChild(chip);
+            }
+
+            // Atualiza informações do byte atual
+            updateCurrentInfo() {
+                const info = document.getElementById('currentInfo');
+                const ascii = this.getASCIIChar(this.targetValue);
+                const activeCount = this.getActiveFieldCount();
+                info.textContent = `Processando ${this.currentIndex + 1}/${activeCount}: ${this.targetValue} → '${ascii}'`;
+            }
+
+            // Atualiza a barra de progresso
+            updateProgress() {
+                const activeCount = this.getActiveFieldCount();
+                const progress = (this.currentIndex / activeCount) * 100;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+            }
+
+            // Completa todo o processo de codificação
+            completeEncoding() {
+                this.isRunning = false;
+                this.isPaused = false;
+                
+                document.getElementById('currentByte').textContent = '11111111';
+                document.getElementById('currentInfo').textContent = 'Codificação concluída!';
+                document.getElementById('progressFill').style.width = '100%';
+                
+                this.showFinalResult();
+                this.updateUI();
+            }
+
+            // Exibe o resultado final
+            showFinalResult() {
+                const finalResult = document.getElementById('finalResult');
+                const finalSequence = document.getElementById('finalSequence');
+                
+                const binarySequence = this.completedBytes
+                    .map(val => this.to8BitBinary(val))
+                    .join(' ');
+                
+                finalSequence.textContent = binarySequence;
+                finalResult.style.display = 'block';
+            }
+
+            // Copia o resultado para a área de transferência
+            async copyToClipboard() {
+                const sequence = this.completedBytes
+                    .map(val => this.to8BitBinary(val))
+                    .join(' ');
+                
+                try {
+                    await navigator.clipboard.writeText(sequence);
+                    
+                    const copyBtn = document.getElementById('copyBtn');
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = 'Copiado!';
+                    copyBtn.style.background = 'linear-gradient(45deg, #00ff00, #008000)';
+                    
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                        copyBtn.style.background = 'linear-gradient(45deg, #00ffff, #0080ff)';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Erro ao copiar:', err);
+                    this.showError('Erro ao copiar para a área de transferência');
+                }
+            }
+
+            // Atualiza a interface do usuário
+            updateUI() {
+                const encodeBtn = document.getElementById('encodeBtn');
+                const pauseBtn = document.getElementById('pauseBtn');
+                const statusIndicator = document.getElementById('statusIndicator');
+                
+                const encodeLabel = document.getElementById('encodeLabel');
+                
+                if (this.isRunning) {
+                    if (this.isPaused) {
+                        encodeLabel.textContent = 'Parar';
+                        pauseBtn.textContent = 'Continuar';
+                        pauseBtn.disabled = false;
+                        statusIndicator.className = 'status-indicator status-paused';
+                    } else {
+                        encodeLabel.textContent = 'Parar';
+                        pauseBtn.textContent = 'Pausar';
+                        pauseBtn.disabled = false;
+                        statusIndicator.className = 'status-indicator status-running';
+                    }
+                } else {
+                    encodeLabel.textContent = 'Codificar';
+                    pauseBtn.textContent = 'Pausar';
+                    pauseBtn.disabled = true;
+                    
+                    const activeCount = this.getActiveFieldCount();
+                    if (this.completedBytes.length === activeCount) {
+                        statusIndicator.className = 'status-indicator status-completed';
+                    } else {
+                        statusIndicator.className = 'status-indicator status-idle';
+                    }
+                }
+            }
+        }
+
+        // Inicializa a aplicação quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', () => {
+            new ASCIIBinaryEncoder();
+        });
+
+        // Adiciona suporte a teclado para melhor acessibilidade
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                const encodeBtn = document.getElementById('encodeBtn');
+                if (!encodeBtn.disabled) {
+                    encodeBtn.click();
+                }
+            }
+            
+            if (e.key === ' ' && e.ctrlKey) {
+                e.preventDefault();
+                const pauseBtn = document.getElementById('pauseBtn');
+                if (!pauseBtn.disabled) {
+                    pauseBtn.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
